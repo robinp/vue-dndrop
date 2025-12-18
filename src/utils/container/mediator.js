@@ -32,6 +32,11 @@ function addGrabListeners () {
     window.document.addEventListener(e, onMouseDown, { passive: false });
   });
 }
+
+function removeGrabListeners () {
+  var touchstart = grabEvents[1];
+  window.document.removeEventListener(touchstart, onMouseDown, { passive: false });
+}
 function addMoveListeners () {
   moveEvents.forEach(e => {
     window.document.addEventListener(e, onMouseMove, { passive: false });
@@ -250,9 +255,6 @@ const handleDragStartConditions = (function handleDragStartConditions () {
     releaseEvents.forEach(e => window.document.addEventListener(e, onUp), {
       passive: false,
     });
-    grabEvents.forEach(e => window.document.addEventListener(e, onMove), {
-      passive: false,
-    });
     window.document.addEventListener('drag', onHTMLDrag, {
       passive: false,
     });
@@ -263,9 +265,6 @@ const handleDragStartConditions = (function handleDragStartConditions () {
       passive: false,
     });
     releaseEvents.forEach(e => window.document.removeEventListener(e, onUp), {
-      passive: false,
-    });
-    grabEvents.forEach(e => window.document.removeEventListener(e, onMove), {
       passive: false,
     });
     window.document.removeEventListener('drag', onHTMLDrag, {
@@ -355,7 +354,7 @@ function handleMouseMoveForContainer ({ clientX, clientY }, orientation = 'verti
   }
 }
 function onMouseMove (event) {
-  if (event.cancelable) event.preventDefault();
+  event.preventDefault();
   const e = getPointerEvent(event);
   if (!draggableInfo) {
     initiateDrag(e, Utils.getElementCursor(event.target));
@@ -403,6 +402,7 @@ function handleMissedDragFrame () {
 function onMouseUp () {
   removeMoveListeners();
   removeReleaseListeners();
+  removeGrabListeners();
   if (handleScroll && typeof handleScroll === 'function') handleScroll({ reset: true });
   if (cursorStyleElement) {
     removeStyle(cursorStyleElement);
