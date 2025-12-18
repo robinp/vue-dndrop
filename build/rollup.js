@@ -5,8 +5,9 @@
 import path from 'path';
 import license from 'rollup-plugin-license';
 import commonjs from 'rollup-plugin-commonjs';
-import { uglify } from 'rollup-plugin-uglify';
-import buble from 'rollup-plugin-buble';
+import terser from '@rollup/plugin-terser';
+import buble from '@rollup/plugin-buble';
+import resolve from '@rollup/plugin-node-resolve';
 
 const pkg = require('../package.json');
 const external = Object.keys(pkg.dependencies || {});
@@ -39,17 +40,21 @@ const umd = {
       },
     }),
     commonjs(),
-    buble()
+    buble({
+      transforms: { forOf: false },
+    }),
+    resolve(),
   ]
 };
 
 const min = Object.assign({}, umd, {
   output: output('min.js'),
-  plugins: [...umd.plugins, uglify()]
+  plugins: [...umd.plugins, terser()]
 });
 
 const es = Object.assign({}, umd, {
-  output: output('esm.js', 'es')
+  output: output('esm.js', 'es'),
+  plugins: [resolve()],
 });
 
 export default [umd, min, es];
