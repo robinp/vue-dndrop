@@ -6,6 +6,12 @@ const wrapChild = (createElement, ctx) => {
     'dndrop-draggable-wrapper',
     ctx.dragNotAllowed ? 'dndrop-not-draggable' : '',
   ]);
+  if (!tagProps || tagProps.value == null || !ctx || !ctx.$slots || ctx.$slots.default === undefined) {
+    // Probably some initial transient or else.
+    // Return a bogus element.
+    return createElement('div');
+  }
+
   return createElement(
     tagProps.value,
     Object.assign({}, tagProps.props),

@@ -107,6 +107,11 @@ export default {
   },
   render: function () {
     const tagProps = getTagProps(this);
+    if (!tagProps || tagProps.value == null || !this || !this.$slots || this.$slots.default === undefined) {
+      // Probably some initial transient or else.
+      // Return a bogus element.
+      return h('div');
+    }
     return h(
       tagProps.value,
       Object.assign({}, { ref: 'container' }, tagProps.props),
